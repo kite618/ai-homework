@@ -1,0 +1,30 @@
+KG: {'entities': 43234, 'relations': 9, 'triples': 134741, 'avg_degree': 6.179, 'max_degree': 4176}
+
+=== 1-hop (n=600) ===
+  BFS + 词重叠                Hits@1=0.740 F1=0.631 cand=  7.1    0.0ms ECE=0.228 HCE=0.260
+  BFS + 关系匹配               Hits@1=0.950 F1=0.801 cand=  7.1    0.1ms ECE=0.033 HCE=0.050
+  BFS + 关系匹配 + 类型          Hits@1=0.950 F1=0.801 cand=  7.1    0.1ms ECE=0.033 HCE=0.050
+  A* + 完整打分                Hits@1=0.952 F1=0.803 cand=  7.1    0.1ms ECE=0.032 HCE=0.048
+  MCTS + 完整打分              Hits@1=0.955 F1=0.805 cand=  7.1    1.3ms ECE=0.020 HCE=0.045
+  A*+MCTS                  Hits@1=0.955 F1=0.805 cand=  7.1    1.4ms ECE=0.020 HCE=0.045
+  A*+MCTS+GA（本文）           Hits@1=0.955 F1=0.805 cand=  7.1    2.6ms ECE=0.020 HCE=0.045
+
+=== 2-hop (n=600) ===
+  BFS + 词重叠                Hits@1=0.513 F1=0.331 cand= 24.0    2.1ms ECE=0.478 HCE=0.487
+  BFS + 关系匹配               Hits@1=0.990 F1=0.649 cand= 24.0    2.4ms ECE=0.002 HCE=0.010
+  BFS + 关系匹配 + 类型          Hits@1=0.988 F1=0.648 cand= 24.0    3.2ms ECE=0.013 HCE=0.012
+  A* + 完整打分                Hits@1=0.990 F1=0.648 cand= 24.0    2.7ms ECE=0.002 HCE=0.010
+  MCTS + 完整打分              Hits@1=0.990 F1=0.648 cand= 20.0    3.8ms ECE=0.015 HCE=0.010
+  A*+MCTS                  Hits@1=0.988 F1=0.646 cand= 24.0    6.8ms ECE=0.003 HCE=0.012
+  A*+MCTS+GA（本文）           Hits@1=0.988 F1=0.646 cand= 24.0   12.0ms ECE=0.003 HCE=0.012
+
+=== 3-hop (n=600) ===
+  BFS + 词重叠                Hits@1=0.298 F1=0.084 cand= 50.0   32.2ms ECE=0.325 HCE=0.000
+  BFS + 关系匹配               Hits@1=0.757 F1=0.305 cand= 50.0   34.5ms ECE=0.064 HCE=0.000
+  BFS + 关系匹配 + 类型          Hits@1=0.888 F1=0.349 cand= 50.0   34.7ms ECE=0.043 HCE=0.094
+  A* + 完整打分                Hits@1=0.853 F1=0.346 cand= 50.0   18.2ms ECE=0.014 HCE=0.132
+  MCTS + 完整打分              Hits@1=0.877 F1=0.327 cand= 48.5    9.5ms ECE=0.058 HCE=0.088
+  A*+MCTS                  Hits@1=0.913 F1=0.352 cand= 50.0   28.0ms ECE=0.047 HCE=0.071
+  A*+MCTS+GA（本文）           Hits@1=0.913 F1=0.352 cand= 50.0   57.7ms ECE=0.047 HCE=0.071
+
+saved experiments/results/main.json

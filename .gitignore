@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.idea/
+.vscode/
+docs/_preview*
+docs/_pages.txt
+docs/_preview.files/
+*.tmp

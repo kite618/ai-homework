@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:26px 30px;background:#fff;font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#1c2430;width:1120px}
+  h1{font-size:20px;margin:0 0 18px;font-weight:600;text-align:center}
+  .layer{border:1.5px solid #cfd8e3;border-radius:10px;padding:12px 16px;background:#f8fafc}
+  .layer .tag{font-size:12px;color:#6b7785;margin-bottom:6px}
+  .row{display:flex;gap:12px}
+  .box{flex:1;border-radius:8px;padding:10px 12px;text-align:center;border:1.5px solid}
+  .box b{display:block;font-size:14px;font-weight:600;margin-bottom:2px}
+  .box span{font-size:12px;color:#5b6775}
+  .blue{background:#eaf1ff;border-color:#2f6fed;color:#153a8a}
+  .amber{background:#fff4e0;border-color:#d98b00;color:#7a4b00}
+  .green{background:#e8f7ef;border-color:#1a8f5a;color:#0d5a37}
+  .gray{background:#f1f4f8;border-color:#b9c4d0;color:#33404f}
+  .arrow{text-align:center;color:#7b8794;font-size:20px;line-height:26px;margin:4px 0}
+  .note{font-size:12px;color:#6b7785;text-align:center;margin-top:-2px}
+  .io{display:flex;gap:12px}
+  .io .box{text-align:left}
+</style></head><body>
+<h1>KG-MHQA 系统总体架构</h1>
+
+<div class="layer">
+  <div class="tag">① 问题解析</div>
+  <div class="row">
+    <div class="box gray"><b>自然语言问题</b><span>who directed the movies starred by [John Krasinski]</span></div>
+    <div class="box gray"><b>实体链接</b><span>方括号标注 / 最长字符串匹配</span></div>
+    <div class="box gray"><b>意图与类型</b><span>意图词 starred, directed → 期望类型 director</span></div>
+  </div>
+</div>
+<div class="arrow">↓</div>
+
+<div class="layer">
+  <div class="tag">② 混合路径搜索（在 WikiMovies 知识图谱上，13.4 万三元组 / 4.3 万实体）</div>
+  <div class="row">
+    <div class="box blue"><b>A* 启发式搜索</b><span>f(n) = g(n) + h(n)，预算 800 次扩展</span></div>
+    <div class="box blue"><b>MCTS 树搜索</b><span>UCB 选择 + 偏置 rollout，120 次模拟</span></div>
+    <div class="box blue"><b>遗传算法优化</b><span>关系序列交叉 / 变异，严格更优才替换</span></div>
+  </div>
+</div>
+<div class="arrow">↓</div>
+
+<div class="layer">
+  <div class="tag">③ 结构化语义打分</div>
+  <div class="row">
+    <div class="box amber"><b>关系意图最优匹配</b><span>触发词典 + 词干化 + 一对一贪心匹配 + 复用折扣</span></div>
+    <div class="box amber"><b>答案类型一致性</b><span>由关系模式自动归纳的类型本体：director / writer / actor / year / genre …</span></div>
+  </div>
+</div>
+<div class="arrow">↓</div>
+
+<div class="layer">
+  <div class="tag">④ 集成与校准</div>
+  <div class="row">
+    <div class="box green"><b>共识投票集成</b><span>按得分排序，同分时按搜索器一致票数决胜</span></div>
+    <div class="box green"><b>小样本 Platt 校准</b><span>dev 集 120 题拟合，输出校准置信度与 ECE</span></div>
+  </div>
+</div>
+<div class="arrow">↓</div>
+
+<div class="layer">
+  <div class="tag">⑤ 输出与系统</div>
+  <div class="row">
+    <div class="box gray"><b>答案 + 证据路径 + 置信度</b><span>George Clooney ← directed_by ← Leatherheads ← starred_actors(逆) ← John Krasinski</span></div>
+    <div class="box gray"><b>演示系统</b><span>Python HTTP 后端 + 单页前端，路径可视化</span></div>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KG-MHQA · 知识图谱多跳推理演示</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --line: #e3e6ea;
+    --text: #1c2430;
+    --muted: #6b7785;
+    --accent: #2f6fed;
+    --accent-soft: #eaf1ff;
+    --ok: #1a8f5a;
+    --warn: #c77700;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 16px 28px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header span { color: var(--muted); font-size: 13px; }
+  main {
+    max-width: 1180px;
+    margin: 22px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .card h2 { font-size: 14px; margin: 0 0 12px; font-weight: 600; }
+  textarea {
+    width: 100%;
+    min-height: 76px;
+    resize: vertical;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+  textarea:focus { border-color: var(--accent); }
+  .row { display: flex; gap: 10px; margin-top: 12px; }
+  .row > div { flex: 1; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  select, button {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    margin-top: 14px;
+    padding: 10px;
+  }
+  button.primary:disabled { opacity: .6; cursor: default; }
+  .examples { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .examples button {
+    text-align: left;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 7px 10px;
+    background: #fafbfc;
+  }
+  .examples button:hover { border-color: var(--accent); color: var(--accent); }
+  .answer {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--accent);
+    word-break: break-word;
+  }
+  .answer.empty { color: var(--muted); font-size: 16px; font-weight: 400; }
+  .meta { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .bar {
+    height: 8px;
+    background: #eef1f4;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .bar > i { display: block; height: 100%; background: var(--ok); }
+  .path-wrap { margin-top: 16px; overflow-x: auto; }
+  .path-wrap svg { display: block; min-width: 100%; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .stats { display: flex; gap: 18px; margin-top: 8px; flex-wrap: wrap; }
+  .stats div { font-size: 12px; color: var(--muted); }
+  .stats b { display: block; font-size: 18px; color: var(--text); font-weight: 600; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 10px 0 30px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>KG-MHQA</h1>
+  <span>知识图谱多跳推理 · A* / MCTS / 遗传算法 + 语义打分与校准</span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>提问</h2>
+    <textarea id="question" placeholder="输入问题，实体用 [方括号] 标出，例如：who directed [Inception]"></textarea>
+    <div class="row">
+      <div>
+        <label>跳数</label>
+        <select id="hop">
+          <option value="1">1-hop</option>
+          <option value="2" selected>2-hop</option>
+          <option value="3">3-hop</option>
+        </select>
+      </div>
+      <div>
+        <label>搜索策略</label>
+        <select id="method">
+          <option value="hybrid" selected>集成（本文方法）</option>
+          <option value="astar">A* 启发式搜索</option>
+          <option value="mcts">MCTS 树搜索</option>
+          <option value="ga">遗传算法</option>
+          <option value="bfs">BFS 枚举</option>
+        </select>
+      </div>
+    </div>
+    <button class="primary" id="ask">开始推理</button>
+    <div class="examples" id="examples"></div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>答案</h2>
+      <div class="answer empty" id="answer">等待提问</div>
+      <div class="meta" id="meta"></div>
+      <div class="bar"><i id="conf" style="width:0%"></i></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>推理路径</h2>
+      <div class="path-wrap" id="path">
+        <span style="color:var(--muted);font-size:13px">提交问题后在此展示证据路径</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>候选答案（Top-5）</h2>
+      <table>
+        <thead><tr><th>答案</th><th>关系序列</th><th>得分</th></tr></thead>
+        <tbody id="cands"><tr><td colspan="3" style="color:var(--muted)">—</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>知识图谱</h2>
+      <div class="stats" id="stats"></div>
+    </div>
+  </section>
+</main>
+<footer>MetaQA / WikiMovies · 课程设计演示</footer>
+
+<script>
+const EXAMPLES = [
+  {q: "what year was the film [Blood Feast] released", hop: 1},
+  {q: "who directed the movies starred by [John Krasinski]", hop: 2},
+  {q: "what are the languages spoken in the movies whose actors also appear in [Raid on Rommel]", hop: 3}
+];
+
+const el = id => document.getElementById(id);
+
+function renderExamples() {
+  const box = el('examples');
+  EXAMPLES.forEach(ex => {
+    const b = document.createElement('button');
+    b.textContent = `${ex.hop}-hop · ${ex.q}`;
+    b.onclick = () => { el('question').value = ex.q; el('hop').value = ex.hop; ask(); };
+    box.appendChild(b);
+  });
+}
+
+function renderPath(path) {
+  if (!path || !path.length) {
+    el('path').innerHTML = '<span style="color:var(--muted);font-size:13px">无路径</span>';
+    return;
+  }
+  const nodes = [path[0].head];
+  path.forEach(e => nodes.push(e.tail));
+  const charW = 8.2, pad = 26, edgeW = 108, nodeH = 40, y = 46;
+  const widths = nodes.map(n => Math.max(88, Math.min(n.length, 26) * charW + pad));
+  let total = widths.reduce((a, b) => a + b, 0) + edgeW * path.length + 20;
+  const H = 112;
+  let x = 10;
+  let svg = `<svg viewBox="0 0 ${total} ${H}" width="${total}" height="${H}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M1 1L9 5L1 9" fill="none" stroke="#2f6fed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+    </defs>`;
+  for (let i = 0; i < nodes.length; i++) {
+    const w = widths[i];
+    const label = nodes[i].length > 26 ? nodes[i].slice(0, 24) + '…' : nodes[i];
+    const isAnswer = i === nodes.length - 1;
+    svg += `<rect x="${x}" y="${y}" width="${w}" height="${nodeH}" rx="8"
+      fill="${isAnswer ? '#eaf1ff' : '#f1f4f8'}" stroke="${isAnswer ? '#2f6fed' : '#cfd6de'}" stroke-width="1"/>`;
+    svg += `<text x="${x + w / 2}" y="${y + nodeH / 2 + 1}" text-anchor="middle" dominant-baseline="middle"
+      font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#1c2430">${escapeHtml(label)}</text>`;
+    if (i < path.length) {
+      const e = path[i];
+      const x1 = x + w + 4, x2 = x + w + edgeW - 4;
+      const reverse = e.direction === 'reverse';
+      svg += `<line x1="${x1}" y1="${y + nodeH / 2}" x2="${x2}" y2="${y + nodeH / 2}"
+        stroke="#2f6fed" stroke-width="1.4" ${reverse ? 'stroke-dasharray="4 3"' : ''} marker-end="url(#ah)"/>`;
+      svg += `<text x="${(x1 + x2) / 2}" y="${y - 12}" text-anchor="middle" font-family="Microsoft YaHei, sans-serif"
+        font-size="11" fill="#6b7785">${escapeHtml(e.relation)}${reverse ? '（逆）' : ''}</text>`;
+      x += w + edgeW;
+    }
+  }
+  svg += '</svg>';
+  el('path').innerHTML = svg;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function ask() {
+  const question = el('question').value.trim();
+  if (!question) return;
+  el('ask').disabled = true;
+  el('answer').textContent = '推理中…';
+  el('answer').className = 'answer empty';
+  try {
+    const res = await fetch('/api/query', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({question, hop: +el('hop').value, method: el('method').value})
+    });
+    const data = await res.json();
+    if (data.error) {
+      el('answer').textContent = data.error;
+      el('answer').className = 'answer empty';
+      el('meta').textContent = '';
+      el('conf').style.width = '0%';
+      el('cands').innerHTML = '<tr><td colspan="3" style="color:var(--muted)">—</td></tr>';
+      renderPath([]);
+      return;
+    }
+    el('answer').textContent = data.answer || '（无答案）';
+    el('answer').className = 'answer';
+    el('meta').textContent = `锚实体：${data.anchor} · ${data.hop}-hop · ${data.method} · ${data.elapsed_ms} ms · 候选 ${data.n_candidates}`;
+    const score = Math.max(0, Math.min(1, data.score / 1.35));
+    el('conf').style.width = (score * 100).toFixed(0) + '%';
+    renderPath(data.path);
+    const rows = (data.candidates || []).map(c =>
+      `<tr><td>${escapeHtml(c.answer)}</td><td><span class="pill">${escapeHtml(c.relations.join(' → '))}</span></td><td>${c.score.toFixed(3)}</td></tr>`
+    ).join('');
+    el('cands').innerHTML = rows || '<tr><td colspan="3" style="color:var(--muted)">—</td></tr>';
+  } catch (e) {
+    el('answer').textContent = '请求失败：' + e.message;
+  } finally {
+    el('ask').disabled = false;
+  }
+}
+
+async function loadStats() {
+  try {
+    const res = await fetch('/api/stats');
+    const data = await res.json();
+    const kg = data.kg || {};
+    el('stats').innerHTML = `
+      <div><b>${kg.entities ?? '-'}</b>实体</div>
+      <div><b>${kg.relations ?? '-'}</b>关系</div>
+      <div><b>${kg.triples ?? '-'}</b>三元组</div>
+      <div><b>${kg.avg_degree ?? '-'}</b>平均度数</div>`;
+  } catch (e) { /* ignore */ }
+}
+
+el('ask').onclick = ask;
+el('question').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ask();
+});
+renderExamples();
+loadStats();
+
+const params = new URLSearchParams(location.search);
+if (params.get('q')) {
+  el('question').value = params.get('q');
+  if (params.get('hop')) el('hop').value = params.get('hop');
+  if (params.get('method')) el('method').value = params.get('method');
+  setTimeout(ask, 200);
+}
+</script>
+</body>
+</html>
