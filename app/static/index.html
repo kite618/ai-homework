@@ -163,6 +163,7 @@
     </div>
     <button class="primary" id="ask">开始推理</button>
     <div class="examples" id="examples"></div>
+    <button id="autodemo" style="margin-top:10px;border-style:dashed">自动演示（录屏用）</button>
   </section>
 
   <section>
@@ -319,6 +320,31 @@ el('question').addEventListener('keydown', e => {
 renderExamples();
 loadStats();
 
+let demoIdx = 0;
+let demoTimer = null;
+function stopAutoDemo() {
+  if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+  el('autodemo').textContent = '自动演示（录屏用）';
+}
+function startAutoDemo() {
+  stopAutoDemo();
+  demoIdx = 0;
+  el('autodemo').textContent = '停止自动演示';
+  const step = () => {
+    const ex = EXAMPLES[demoIdx % EXAMPLES.length];
+    el('question').value = ex.q;
+    el('hop').value = ex.hop;
+    el('method').value = 'hybrid';
+    ask();
+    demoIdx++;
+  };
+  step();
+  demoTimer = setInterval(step, 14000);
+}
+el('autodemo').onclick = () => {
+  if (demoTimer) stopAutoDemo(); else startAutoDemo();
+};
+
 const params = new URLSearchParams(location.search);
 if (params.get('q')) {
   el('question').value = params.get('q');
@@ -326,6 +352,7 @@ if (params.get('q')) {
   if (params.get('method')) el('method').value = params.get('method');
   setTimeout(ask, 200);
 }
+if (params.get('autodemo')) setTimeout(startAutoDemo, 400);
 </script>
 </body>
 </html>

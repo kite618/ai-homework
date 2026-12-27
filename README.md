@@ -86,6 +86,7 @@ python data/download.py
 # 2. 启动演示系统，浏览器打开 http://127.0.0.1:8000
 python app/server.py --port 8000
 #    Windows 也可以直接双击 start_demo.bat
+#    录屏可用自动演示：打开 http://127.0.0.1:8000/?autodemo=1 或点页面上的“自动演示”按钮
 
 # 3. 复现消融实验（约 3 分钟，CPU 即可）
 python -m experiments.evaluate --n 600 --dev-n 120 --out experiments/results/main.json
