@@ -8,6 +8,10 @@
 - 学号：202425310306
 - 课程：《人工智能》期末课程论文
 
+![demo](docs/img/demo_ui.png)
+
+> 演示系统界面：输入问题后给出答案、置信度、证据路径与候选列表。
+
 ## 方法概览
 
 ```
@@ -81,6 +85,7 @@ python data/download.py
 
 # 2. 启动演示系统，浏览器打开 http://127.0.0.1:8000
 python app/server.py --port 8000
+#    Windows 也可以直接双击 start_demo.bat
 
 # 3. 复现消融实验（约 3 分钟，CPU 即可）
 python -m experiments.evaluate --n 600 --dev-n 120 --out experiments/results/main.json
